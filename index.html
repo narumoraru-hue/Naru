@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NARU — Tobias Moraru | 3D Sub-Bass Lab &amp; Songwünsche</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Design tokens & dark glassmorphism studio styling */
+    :root {
+      --bg: #05060b;
+      --surface: rgba(14, 17, 29, 0.8);
+      --border: rgba(255, 255, 255, 0.12);
+      --violet: #7c5cff;
+      --cyan: #00e5ff;
+      --emerald: #22e584;
+      --red-glow: #ff2a4b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: #f4f6fb;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 46% at 14% 10%, rgba(124, 92, 255, 0.24), transparent 62%),
+        radial-gradient(ellipse 56% 42% at 88% 28%, rgba(0, 229, 255, 0.15), transparent 60%),
+        radial-gradient(ellipse 64% 48% at 50% 96%, rgba(255, 42, 75, 0.11), transparent 65%),
+        var(--bg);
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Range sliders styled for touch & desktop */
+    input[type="range"].naru-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].naru-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"].naru-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+      cursor: pointer;
+    }
+
+    /* 3D Subwoofer Stage */
+    .sub-stage-wrap {
+      perspective: 960px;
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 6px;
+    }
+
+    .sub-3d-cabinet {
+      position: relative;
+      width: min(100%, 460px);
+      aspect-ratio: 1 / 0.88;
+      max-height: 360px;
+      transform-style: preserve-3d;
+      transform: rotateX(24deg);
+      transition: transform 70ms linear;
+      will-change: transform;
+    }
+
+    .sub-housing-shadow {
+      position: absolute;
+      inset: 8% 4% -4% 4%;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 62%, transparent 78%);
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .sub-basket {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.06), rgba(0, 229, 255, 0.08), rgba(255, 42, 75, 0.14), rgba(124, 92, 255, 0.1), rgba(255, 255, 255, 0.06)),
+        radial-gradient(circle at 50% 42%, #29324a 0%, #101522 60%, #06080f 100%);
+      border: 8px solid #3d475e;
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.9),
+        inset 0 2px 8px rgba(255, 255, 255, 0.28),
+        inset 0 -12px 24px rgba(0, 0, 0, 0.92),
+        0 0 38px rgba(255, 42, 75, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Radial acoustic flare & concentric wave rings over the basket */
+    .sub-basket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      pointer-events: none;
+      background:
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 42, 75, 0.16) 0px, rgba(255, 42, 75, 0.16) 2px, transparent 2px, transparent 16px),
+        radial-gradient(circle at 50% 50%, rgba(255, 42, 75, 0.22) 0%, rgba(255, 42, 75, 0.05) 52%, transparent 74%);
+      mix-blend-mode: screen;
+      opacity: var(--radial-pulse, 0.55);
+    }
+
+    .sub-surround {
+      position: relative;
+      width: 87%;
+      height: 87%;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 180deg at 50% 50%, rgba(255, 255, 255, 0.16), rgba(255, 42, 75, 0.25), rgba(0, 229, 255, 0.14), rgba(255, 255, 255, 0.16)),
+        radial-gradient(circle at 50% 50%, transparent 64%, #232a3c 71%, #49546e 80%, #161b29 92%, #080b12 100%);
+      box-shadow:
+        inset 0 0 22px rgba(0, 0, 0, 0.9),
+        0 0 22px rgba(255, 42, 75, 0.2),
+        0 0 0 2px rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(0);
+      will-change: transform;
+    }
+
+    .sub-cone {
+      position: relative;
+      width: 78%;
+      height: 78%;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 0deg at 50% 50%, rgba(255, 42, 75, 0.14), rgba(255, 255, 255, 0.07), rgba(255, 42, 75, 0.2), rgba(124, 92, 255, 0.12), rgba(255, 42, 75, 0.14)),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.065) 0px, rgba(255, 255, 255, 0.065) 2.5px, transparent 2.5px, transparent 10px),
+        radial-gradient(circle at 50% 34%, #38435e 0%, #181f30 48%, #0c101a 78%, #05070d 100%);
+      border: 2px solid rgba(255, 75, 105, 0.26);
+      box-shadow:
+        inset 0 14px 28px rgba(0, 0, 0, 0.92),
+        inset 0 0 36px rgba(255, 42, 75, 0.24),
+        0 10px 24px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(0) scaleY(1);
+      will-change: transform;
+    }
+
+    /* Centered engraved/glowing RED NARU dust-cap emblem embedded inside the moving cone */
+    .naru-dustcap {
+      position: relative;
+      width: 44%;
+      height: 44%;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 42, 75, 0.28) 0%, transparent 72%),
+        radial-gradient(circle at 38% 28%, #4d1627 0%, #1d0c14 58%, #090407 100%);
+      border: 2px solid rgba(255, 51, 85, 0.72);
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.85),
+        0 0 30px rgba(255, 42, 75, 0.5),
+        inset 0 2px 6px rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .naru-engraved-text {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      font-size: clamp(1.05rem, 3.6vw, 1.75rem);
+      color: #ff3355;
+      text-shadow:
+        0 0 10px rgba(255, 42, 75, 0.95),
+        0 0 24px rgba(255, 42, 75, 0.7),
+        0 1px 1px rgba(0, 0, 0, 0.95);
+      transform: translateX(0.11em);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+    <!-- 1. Hero & Bio -->
+    <header class="glass rounded-3xl px-6 py-10 text-center sm:px-10 sm:py-12">
+      <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+        NARU Studio
+      </div>
+      <h1 class="font-display text-5xl font-bold tracking-[0.18em] text-white sm:text-7xl">
+        NARU
+      </h1>
+      <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        Tobias Moraru — Sub-Bass-Labor, roher Sound, eigene Tracks und Songwünsche direkt aus dem Studio.
+      </p>
+    </header>
+
+    <section class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="bio-title">
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Über mich</p>
+      <h2 id="bio-title" class="mt-1 text-2xl font-bold text-white sm:text-3xl">Tobias Moraru (NARU)</h2>
+      <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+        19 Jahre alt, seit 2 Jahren am Produzieren mit über <strong class="text-white">10.000+ Tracks &amp; Tests</strong>. Fokus auf druckvolle Sub-Bässe, Atmosphäre und Songs, die im Raum hängen bleiben.
+      </p>
+    </section>
+
+    <!-- 3, 4 & 5. Sub-Bass Test Engine + Dual-Layer Scope + Large 3D Subwoofer -->
+    <section id="bass-card" class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="bass-title">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Web Audio API Lab</p>
+          <h2 id="bass-title" class="mt-1 text-2xl font-bold text-white sm:text-3xl">Sub-Bass-Test (20–150 Hz)</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="dbBadge" class="rounded-full border border-white/15 bg-black/50 px-3 py-1.5 font-display text-xs font-bold text-violet-300">
+            -∞ dB
+          </div>
+          <div id="audioStatus" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3.5 py-1.5 text-xs font-semibold text-slate-300">
+            <span id="statusDot" class="h-2.5 w-2.5 rounded-full bg-slate-500"></span>
+            <span id="statusText">Bereit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Always-visible Dual-Layer Waveform & Spectrum Canvas -->
+      <div class="mt-5 overflow-hidden rounded-2xl border border-white/15 bg-[#05070e] p-3 sm:p-4">
+        <div class="mb-2 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <span>Dual-Layer Scope · Welle &amp; Spektrum</span>
+          <span id="scopeFreq" class="font-display text-cyan-300">45 Hz</span>
+        </div>
+        <canvas id="scopeCanvas" class="block h-28 w-full rounded-xl border border-white/10 bg-[#04060c] sm:h-32"></canvas>
+      </div>
+
+      <!-- 5. Large 3D Subwoofer Module with centered engraved RED NARU emblem -->
+      <div class="mt-4 overflow-hidden rounded-2xl border border-white/15 bg-[#05070e] p-3 sm:p-5">
+        <div class="mb-2 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <span>3D Subwoofer-Membran · NARU</span>
+          <span id="excursionReadout" class="font-display text-rose-400">Cadence · 45 Hz</span>
+        </div>
+
+        <div class="sub-stage-wrap">
+          <div id="subCabinet" class="sub-3d-cabinet">
+            <div class="sub-housing-shadow" aria-hidden="true"></div>
+            <div class="sub-basket">
+              <!-- Mounting bolts around the 3D basket -->
+              <span class="pointer-events-none absolute top-3 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-300 shadow-inner"></span>
+              <span class="pointer-events-none absolute bottom-3 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-300 shadow-inner"></span>
+              <span class="pointer-events-none absolute left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-slate-300 shadow-inner"></span>
+              <span class="pointer-events-none absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-slate-300 shadow-inner"></span>
+
+              <div id="subSurround" class="sub-surround">
+                <div id="subCone" class="sub-cone">
+                  <div id="subDustcap" class="naru-dustcap">
+                    <span class="naru-engraved-text">NARU</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frequency & Gain Sliders -->
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-white/10 bg-black/35 p-4">
+          <div class="mb-2 flex items-baseline justify-between">
+            <label for="freqSlider" class="text-xs font-bold uppercase tracking-wider text-slate-300">Frequenz</label>
+            <span class="font-display text-xl font-bold text-white"><span id="freqVal">45</span> <span class="text-sm text-cyan-300">Hz</span></span>
+          </div>
+          <input id="freqSlider" class="naru-slider" type="range" min="20" max="150" step="1" value="45" />
+          <div class="mt-1.5 flex justify-between text-[11px] text-slate-400">
+            <span>20 Hz</span>
+            <span>85 Hz</span>
+            <span>150 Hz</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-black/35 p-4">
+          <div class="mb-2 flex items-baseline justify-between">
+            <label for="gainSlider" class="text-xs font-bold uppercase tracking-wider text-slate-300">Pegel / Gain</label>
+            <span class="font-display text-xl font-bold text-white"><span id="gainVal">45</span> <span class="text-sm text-violet-300">%</span></span>
+          </div>
+          <input id="gainSlider" class="naru-slider" type="range" min="1" max="100" step="1" value="45" />
+          <div class="mt-1.5 flex justify-between text-[11px] text-slate-400">
+            <span>1 %</span>
+            <span>50 %</span>
+            <span>100 %</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transport Controls: Start, Sweep Toggle, Stop -->
+      <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <button id="startBtn" type="button" class="rounded-2xl bg-gradient-to-r from-[#7c5cff] to-[#00e5ff] px-4 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-slate-950 transition hover:brightness-110 active:scale-[0.98]">
+          Ton starten
+        </button>
+        <button id="sweepBtn" type="button" aria-pressed="false" class="rounded-2xl border border-white/20 bg-white/10 px-4 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:bg-white/15 active:scale-[0.98]">
+          Sweep 20–150 Hz
+        </button>
+        <button id="stopBtn" type="button" class="rounded-2xl border border-rose-400/50 bg-rose-500/15 px-4 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-rose-200 transition hover:bg-rose-500/25 active:scale-[0.98]">
+          Stopp
+        </button>
+      </div>
+      <p class="mt-3 text-xs text-slate-400">
+        Tipp: Auf Subwoofer, Soundbar oder Kopfhörern erst leise starten. Auf Handy/Tablet wird Audio beim Tippen auf „Ton starten“ freigeschaltet.
+      </p>
+    </section>
+
+    <!-- Song Requests & Contact -->
+    <section class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="contact-title">
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-pink-300">Songwünsche &amp; Kontakt</p>
+      <h2 id="contact-title" class="mt-1 text-2xl font-bold text-white sm:text-3xl">Ideen, Wünsche oder Events?</h2>
+      <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+        Schreib mir welches Thema und welche Richtung du brauchst – ich baue dir einen Track für Events, Reels oder deinen eigenen Vibe.
+      </p>
+
+      <div class="mt-5">
+        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Richtung wählen</span>
+        <div id="topicChips" class="mt-2.5 flex flex-wrap gap-2">
+          <button type="button" data-topic="Veranstaltung / Party" class="topic-chip rounded-full border border-cyan-400/60 bg-cyan-400/15 px-3.5 py-2 text-xs font-semibold text-white transition">Veranstaltung / Party</button>
+          <button type="button" data-topic="Persönlicher Track" class="topic-chip rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">Persönlicher Track</button>
+          <button type="button" data-topic="Dark / Bass" class="topic-chip rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">Dark / Bass</button>
+          <button type="button" data-topic="Freies Thema" class="topic-chip rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">Freies Thema</button>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-black/45 px-5 py-4">
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Direktkontakt</span>
+          <a href="mailto:narumoraru@gmail.com" class="font-display text-lg font-bold text-white hover:text-cyan-300 sm:text-xl">
+            narumoraru@gmail.com
+          </a>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button id="copyMailBtn" type="button" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15">
+            Kopieren
+          </button>
+          <a id="mailtoLink" href="mailto:narumoraru@gmail.com?subject=NARU%20Songwunsch%20%E2%80%94%20Veranstaltung%20%2F%20Party" class="rounded-xl bg-gradient-to-r from-[#7c5cff] to-[#00e5ff] px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:brightness-110">
+            E-Mail öffnen
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Social Links -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Social Media">
+      <a
+        href="https://www.instagram.com/tobias643138?jplx=MTA2ejdoMWtwenhibQ%3D%3D&utm_source=qr"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="glass flex items-center justify-between rounded-2xl p-5 transition hover:border-violet-400/60"
+      >
+        <div>
+          <div class="font-display text-lg font-bold text-white">Instagram</div>
+          <div class="text-xs text-slate-400">@tobias643138</div>
+        </div>
+        <span class="text-lg text-violet-300" aria-hidden="true">↗</span>
+      </a>
+
+      <a
+        href="https://www.tiktok.com/@naru_53?_r=1&_t=ZG-9CONEtYaQlt"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="glass flex items-center justify-between rounded-2xl p-5 transition hover:border-cyan-400/60"
+      >
+        <div>
+          <div class="font-display text-lg font-bold text-white">TikTok</div>
+          <div class="text-xs text-slate-400">@naru_53</div>
+        </div>
+        <span class="text-lg text-cyan-300" aria-hidden="true">↗</span>
+      </a>
+
+      <a
+        href="https://youtube.com/@naru-s8t?si=cb5MgDm48RByEhix"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="glass flex items-center justify-between rounded-2xl p-5 transition hover:border-rose-400/60"
+      >
+        <div>
+          <div class="font-display text-lg font-bold text-white">YouTube</div>
+          <div class="text-xs text-slate-400">@naru-s8t</div>
+        </div>
+        <span class="text-lg text-rose-300" aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+    <footer class="pt-2 text-center text-xs uppercase tracking-[0.18em] text-slate-500">
+      © 2026 NARU · Tobias Moraru
+    </footer>
+  </main>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full bg-emerald-400 px-5 py-2.5 text-sm font-bold text-slate-950 opacity-0 transition duration-200">
+    Kopiert!
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MAIL = "narumoraru@gmail.com";
+
+      const freqSlider = document.getElementById("freqSlider");
+      const gainSlider = document.getElementById("gainSlider");
+      const freqVal = document.getElementById("freqVal");
+      const gainVal = document.getElementById("gainVal");
+      const scopeFreq = document.getElementById("scopeFreq");
+      const dbBadge = document.getElementById("dbBadge");
+      const excursionReadout = document.getElementById("excursionReadout");
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const bassCard = document.getElementById("bass-card");
+
+      const startBtn = document.getElementById("startBtn");
+      const sweepBtn = document.getElementById("sweepBtn");
+      const stopBtn = document.getElementById("stopBtn");
+
+      const scopeCanvas = document.getElementById("scopeCanvas");
+      const scopeCtx = scopeCanvas ? scopeCanvas.getContext("2d") : null;
+
+      const subCabinet = document.getElementById("subCabinet");
+      const subSurround = document.getElementById("subSurround");
+      const subCone = document.getElementById("subCone");
+      const subDustcap = document.getElementById("subDustcap");
+
+      // Web Audio API signal chain
+      let audioCtx = null;
+      let osc = null;
+      let lowpass = null;
+      let compressor = null;
+      let gainNode = null;
+      let analyser = null;
+      let timeDomain = null;
+      let freqData = null;
+
+      let isPlaying = false;
+      let isSweeping = false;
+      let sweepStartTime = 0;
+      const SWEEP_DURATION_MS = 8000;
+
+      let phase = 0;
+      let lastNow = performance.now();
+      let rafId = null;
+
+      function setStatus(mode, label) {
+        statusText.textContent = label;
+        statusDot.className = "h-2.5 w-2.5 rounded-full";
+        bassCard.classList.remove("border-cyan-400/60");
+
+        if (mode === "active") {
+          statusDot.classList.add("bg-cyan-400");
+          bassCard.classList.add("border-cyan-400/60");
+        } else if (mode === "sweep") {
+          statusDot.classList.add("bg-violet-400");
+          bassCard.classList.add("border-cyan-400/60");
+        } else if (mode === "stopped") {
+          statusDot.classList.add("bg-rose-400");
+        } else {
+          statusDot.classList.add("bg-slate-500");
+        }
+      }
+
+      function computeGainValue() {
+        const pct = Math.max(1, Math.min(100, Number(gainSlider.value) || 45));
+        return Math.min(0.6, (pct / 100) * 0.6);
+      }
+
+      function computeLowpassCutoff(hz) {
+        return Math.min(360, Math.max(120, hz * 2.4));
+      }
+
+      function updateFreqDisplay(hz) {
+        const clamped = Math.max(20, Math.min(150, Math.round(hz)));
+        freqSlider.value = String(clamped);
+        freqVal.textContent = String(clamped);
+        scopeFreq.textContent = `${clamped} Hz`;
+      }
+
+      // Explicit user-gesture unlock/resume for iOS Safari, Android Chrome & Desktop
+      async function ensureAudioUnlocked() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          lowpass = audioCtx.createBiquadFilter();
+          compressor = audioCtx.createDynamicsCompressor();
+          gainNode = audioCtx.createGain();
+          analyser = audioCtx.createAnalyser();
+
+          lowpass.type = "lowpass";
+          lowpass.frequency.value = computeLowpassCutoff(Number(freqSlider.value) || 45);
+          lowpass.Q.value = 0.85;
+
+          compressor.threshold.value = -12;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+
+          gainNode.gain.value = 0.0001;
+
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0.72;
+          timeDomain = new Uint8Array(analyser.fftSize);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+
+          lowpass.connect(compressor);
+          compressor.connect(gainNode);
+          gainNode.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+
+        if (audioCtx.state === "suspended") {
+          try {
+            await audioCtx.resume();
+          } catch (_) {
+            // Will stay in visual cadence fallback if blocked
+          }
+        }
+        return audioCtx.state === "running";
+      }
+
+      function stopOscillator() {
+        if (osc) {
+          try { osc.stop(); } catch (_) {}
+          try { osc.disconnect(); } catch (_) {}
+          osc = null;
+        }
+      }
+
+      async function startAudio(hz, mode) {
+        const clamped = Math.max(20, Math.min(150, Number(hz) || 45));
+        updateFreqDisplay(clamped);
+        isPlaying = true;
+
+        const unlocked = await ensureAudioUnlocked();
+        if (unlocked && audioCtx && lowpass && gainNode) {
+          try {
+            stopOscillator();
+            const now = audioCtx.currentTime;
+            osc = audioCtx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(clamped, now);
+
+            lowpass.frequency.setTargetAtTime(computeLowpassCutoff(clamped), now, 0.025);
+
+            gainNode.gain.cancelScheduledValues(now);
+            gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), now);
+            gainNode.gain.linearRampToValueAtTime(computeGainValue(), now + 0.04);
+
+            osc.connect(lowpass);
+            osc.start(now);
+          } catch (err) {
+            console.error("Oscillator start error:", err);
+          }
+        }
+
+        setStatus(mode === "sweep" ? "sweep" : "active", `${mode === "sweep" ? "Sweep" : "Aktiv"} · ${clamped} Hz`);
+      }
+
+      function stopAudio() {
+        isPlaying = false;
+        isSweeping = false;
+        sweepBtn.setAttribute("aria-pressed", "false");
+        sweepBtn.classList.remove("border-cyan-400/70", "bg-cyan-400/15", "text-cyan-200");
+
+        if (audioCtx && gainNode) {
+          const now = audioCtx.currentTime;
+          gainNode.gain.cancelScheduledValues(now);
+          gainNode.gain.setTargetAtTime(0.0001, now, 0.02);
+        }
+        setTimeout(stopOscillator, 75);
+        dbBadge.textContent = "-∞ dB";
+        setStatus("stopped", "Gestoppt");
+      }
+
+      startBtn.addEventListener("click", () => {
+        isSweeping = false;
+        sweepBtn.setAttribute("aria-pressed", "false");
+        sweepBtn.classList.remove("border-cyan-400/70", "bg-cyan-400/15", "text-cyan-200");
+        startAudio(Number(freqSlider.value), "active");
+      });
+
+      sweepBtn.addEventListener("click", async () => {
+        if (isSweeping) {
+          stopAudio();
+          return;
+        }
+        isSweeping = true;
+        sweepStartTime = performance.now();
+        sweepBtn.setAttribute("aria-pressed", "true");
+        sweepBtn.classList.add("border-cyan-400/70", "bg-cyan-400/15", "text-cyan-200");
+        await startAudio(20, "sweep");
+      });
+
+      stopBtn.addEventListener("click", stopAudio);
+
+      freqSlider.addEventListener("input", () => {
+        const hz = Number(freqSlider.value) || 45;
+        updateFreqDisplay(hz);
+        if (audioCtx && osc && lowpass && isPlaying) {
+          const now = audioCtx.currentTime;
+          osc.frequency.setTargetAtTime(hz, now, 0.02);
+          lowpass.frequency.setTargetAtTime(computeLowpassCutoff(hz), now, 0.025);
+        }
+        if (isPlaying) {
+          setStatus(isSweeping ? "sweep" : "active", `${isSweeping ? "Sweep" : "Aktiv"} · ${hz} Hz`);
+        }
+      });
+
+      gainSlider.addEventListener("input", () => {
+        gainVal.textContent = String(gainSlider.value);
+        if (audioCtx && gainNode && isPlaying) {
+          gainNode.gain.setTargetAtTime(computeGainValue(), audioCtx.currentTime, 0.025);
+        }
+      });
+
+      function resizeScopeCanvas() {
+        if (!scopeCanvas || !scopeCtx) return;
+        const rect = scopeCanvas.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.max(1, Math.floor(rect.width * dpr));
+        const h = Math.max(1, Math.floor(rect.height * dpr));
+        if (scopeCanvas.width !== w || scopeCanvas.height !== h) {
+          scopeCanvas.width = w;
+          scopeCanvas.height = h;
+        }
+        scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function renderScope(hz, gainNorm, waveSample) {
+        if (!scopeCanvas || !scopeCtx) return;
+        const w = scopeCanvas.clientWidth || 600;
+        const h = scopeCanvas.clientHeight || 120;
+        const mid = h / 2;
+
+        scopeCtx.clearRect(0, 0, w, h);
+
+        // Subtle grid & zero axis
+        scopeCtx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+        scopeCtx.lineWidth = 1;
+        for (let x = 0; x <= w; x += Math.max(56, w / 10)) {
+          scopeCtx.beginPath();
+          scopeCtx.moveTo(x, 0);
+          scopeCtx.lineTo(x, h);
+          scopeCtx.stroke();
+        }
+        scopeCtx.strokeStyle = "rgba(0, 229, 255, 0.2)";
+        scopeCtx.beginPath();
+        scopeCtx.moveTo(0, mid);
+        scopeCtx.lineTo(w, mid);
+        scopeCtx.stroke();
+
+        // Frequency spectrum bars layer (always visible baseline)
+        const bars = 44;
+        const barW = w / bars;
+        const centerBin = ((hz - 20) / 130) * (bars - 1);
+        const activeAmp = isPlaying ? (0.35 + gainNorm * 0.65) : 0.14;
+
+        for (let i = 0; i < bars; i++) {
+          let val = 0.08 + 0.06 * Math.exp(-Math.pow((i - centerBin) / 4.2, 2));
+          if (isPlaying && freqData && freqData.length > 0 && audioCtx && audioCtx.state === "running") {
+            const idx = Math.min(freqData.length - 1, Math.floor((i / bars) * 70));
+            val = Math.max(val, (freqData[idx] / 255) * 0.95);
+          } else if (isPlaying) {
+            val = Math.max(val, Math.exp(-Math.pow((i - centerBin) / 4.2, 2)) * activeAmp);
+          }
+          const barH = Math.max(3, val * (h * 0.72));
+          const grad = scopeCtx.createLinearGradient(0, h, 0, h - barH);
+          grad.addColorStop(0, "rgba(124, 92, 255, 0.45)");
+          grad.addColorStop(1, "rgba(0, 229, 255, 0.18)");
+          scopeCtx.fillStyle = grad;
+          scopeCtx.fillRect(i * barW + 1.5, h - barH, Math.max(1.5, barW - 3), barH);
+        }
+
+        // Crisp waveform layer (always visible)
+        const waveGrad = scopeCtx.createLinearGradient(0, 0, w, 0);
+        waveGrad.addColorStop(0, "#7c5cff");
+        waveGrad.addColorStop(0.5, "#00e5ff");
+        waveGrad.addColorStop(1, "#ff2a4b");
+
+        scopeCtx.strokeStyle = isPlaying ? waveGrad : "rgba(0, 229, 255, 0.52)";
+        scopeCtx.lineWidth = isPlaying ? 2.8 : 1.8;
+        scopeCtx.beginPath();
+
+        const hasLiveBuffer = isPlaying && analyser && timeDomain && audioCtx && audioCtx.state === "running";
+        if (hasLiveBuffer) {
+          analyser.getByteTimeDomainData(timeDomain);
+        }
+
+        const cycles = 1.5 + ((hz - 20) / 130) * 4.5;
+        const ampPx = isPlaying ? (h * 0.34 * (0.35 + gainNorm * 0.65)) : (h * 0.11);
+
+        for (let x = 0; x <= w; x += 2) {
+          let y = mid;
+          if (hasLiveBuffer) {
+            const idx = Math.min(timeDomain.length - 1, Math.floor((x / w) * timeDomain.length));
+            const v = (timeDomain[idx] - 128) / 128;
+            y = mid + v * h * 0.38;
+          } else {
+            const t = (x / w) * Math.PI * 2 * cycles;
+            y = mid + Math.sin(t + phase) * ampPx;
+          }
+          if (x === 0) scopeCtx.moveTo(x, y);
+          else scopeCtx.lineTo(x, y);
+        }
+        scopeCtx.stroke();
+
+        // Update dB badge
+        if (hasLiveBuffer) {
+          let sumSq = 0;
+          for (let i = 0; i < timeDomain.length; i++) {
+            const v = (timeDomain[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / timeDomain.length);
+          const db = rms > 0.001 ? Math.max(-60, Math.round(20 * Math.log10(rms))) : -60;
+          dbBadge.textContent = `${db} dB`;
+        } else if (isPlaying) {
+          const approxDb = Math.round(-24 + gainNorm * 18 + waveSample * 2);
+          dbBadge.textContent = `${approxDb} dB`;
+        } else {
+          dbBadge.textContent = "-∞ dB";
+        }
+      }
+
+      // Main 60fps animation loop: always oscillates the 3D subwoofer synced to Hz cadence
+      function loop(now) {
+        const currentNow = typeof now === "number" ? now : performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (currentNow - lastNow) / 1000));
+        lastNow = currentNow;
+
+        if (isSweeping) {
+          const progress = ((currentNow - sweepStartTime) % SWEEP_DURATION_MS) / SWEEP_DURATION_MS;
+          const sweepHz = 20 + progress * 130;
+          updateFreqDisplay(sweepHz);
+          if (audioCtx && osc && lowpass && isPlaying) {
+            const t = audioCtx.currentTime;
+            osc.frequency.setTargetAtTime(sweepHz, t, 0.02);
+            lowpass.frequency.setTargetAtTime(computeLowpassCutoff(sweepHz), t, 0.025);
+          }
+          setStatus("sweep", `Sweep · ${Math.round(sweepHz)} Hz`);
+        }
+
+        const hz = Math.max(20, Math.min(150, Number(freqSlider.value) || 45));
+        const gainNorm = Math.max(0.01, Math.min(1, (Number(gainSlider.value) || 45) / 100));
+
+        // Cadence locked to Hz (scaled so excursion stays legible on screen at all 20-150 Hz settings)
+        const cadenceHz = 1.6 + ((hz - 20) / 130) * 6.4;
+        phase += Math.PI * 2 * cadenceHz * dt;
+
+        const wave = Math.sin(phase);
+        const throwRatio = isPlaying ? (0.48 + gainNorm * 0.52) : 0.24;
+        // Strictly vertical up/down oscillation (no forward Z-zoom/pop-out)
+        const verticalTravelPx = wave * 36 * throwRatio;
+        const surroundTravelPx = wave * 15 * throwRatio;
+        const scaleYVal = 1 - wave * 0.095 * throwRatio;
+        const tiltDeg = 24 - wave * 2.4 * throwRatio;
+        const radialEnergy = Math.min(1, Math.abs(wave) * (isPlaying ? (0.55 + gainNorm * 0.45) : 0.32));
+
+        if (subCabinet) {
+          subCabinet.style.transform = `rotateX(${tiltDeg.toFixed(2)}deg)`;
+          subCabinet.style.setProperty("--radial-pulse", (0.35 + radialEnergy * 0.65).toFixed(2));
+          const rimOffsetY = Math.round(-wave * 9 * throwRatio);
+          const radialGlowAlpha = (0.18 + radialEnergy * 0.42).toFixed(2);
+          subCabinet.style.filter = `drop-shadow(0 ${12 + rimOffsetY}px 24px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 ${Math.round(16 + radialEnergy * 24)}px rgba(255, 42, 75, ${radialGlowAlpha}))`;
+        }
+        if (subSurround) {
+          subSurround.style.transform = `translateY(${surroundTravelPx.toFixed(1)}px) scaleY(${(1 - wave * 0.04 * throwRatio).toFixed(3)})`;
+        }
+        if (subCone) {
+          subCone.style.transform = `translateY(${verticalTravelPx.toFixed(1)}px) scaleY(${scaleYVal.toFixed(3)})`;
+        }
+        if (subDustcap) {
+          const glowStrength = isPlaying ? (0.45 + Math.abs(wave) * 0.55).toFixed(2) : "0.34";
+          const capShadowY = Math.round(6 - wave * 9 * throwRatio);
+          subDustcap.style.boxShadow = `0 ${capShadowY}px 18px rgba(0, 0, 0, 0.85), 0 0 ${Math.round(22 + radialEnergy * 28)}px rgba(255, 42, 75, ${glowStrength}), inset 0 2px 6px rgba(255, 255, 255, 0.22)`;
+        }
+
+        const mm = Math.round(wave * 38 * throwRatio);
+        const dir = mm >= 0 ? `+${mm} mm ↑` : `${mm} mm ↓`;
+        excursionReadout.textContent = `${isPlaying ? "Live" : "Cadence"} · ${Math.round(hz)} Hz · ${dir}`;
+
+        renderScope(hz, gainNorm, wave);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // Topic chips update mailto subject
+      const mailtoLink = document.getElementById("mailtoLink");
+      const chips = document.querySelectorAll(".topic-chip");
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chips.forEach((c) => {
+            c.classList.remove("border-cyan-400/60", "bg-cyan-400/15", "text-white");
+            c.classList.add("border-white/15", "bg-white/5", "text-slate-200");
+          });
+          chip.classList.remove("border-white/15", "bg-white/5", "text-slate-200");
+          chip.classList.add("border-cyan-400/60", "bg-cyan-400/15", "text-white");
+
+          const topic = chip.dataset.topic || "Songwunsch";
+          mailtoLink.href = `mailto:${MAIL}?subject=${encodeURIComponent(`NARU Songwunsch — ${topic}`)}`;
+        });
+      });
+
+      // Clipboard copy with iframe-safe fallback
+      const toast = document.getElementById("toast");
+      let toastTimeout = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("translate-y-4", "opacity-0");
+        toast.classList.add("translate-y-0", "opacity-100");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("translate-y-0", "opacity-100");
+          toast.classList.add("translate-y-4", "opacity-0");
+        }, 1800);
+      }
+
+      document.getElementById("copyMailBtn").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = MAIL;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Kopiert!");
+        } catch (_) {
+          showToast(MAIL);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+
+      window.addEventListener("resize", resizeScopeCanvas);
+      window.addEventListener("load", () => {
+        resizeScopeCanvas();
+        if (!rafId) {
+          lastNow = performance.now();
+          rafId = requestAnimationFrame(loop);
+        }
+      });
+
+      resizeScopeCanvas();
+      rafId = requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
