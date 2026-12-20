@@ -9,10 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    /* Design tokens & dark glassmorphism studio styling */
     :root {
       --bg: #05060b;
-      --surface: rgba(14, 17, 29, 0.8);
+      --surface: rgba(14, 17, 29, 0.82);
       --border: rgba(255, 255, 255, 0.12);
       --violet: #7c5cff;
       --cyan: #00e5ff;
@@ -20,9 +19,7 @@
       --red-glow: #ff2a4b;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -47,7 +44,7 @@
       background:
         radial-gradient(ellipse 68% 46% at 14% 10%, rgba(124, 92, 255, 0.24), transparent 62%),
         radial-gradient(ellipse 56% 42% at 88% 28%, rgba(0, 229, 255, 0.15), transparent 60%),
-        radial-gradient(ellipse 64% 48% at 50% 96%, rgba(255, 42, 75, 0.11), transparent 65%),
+        radial-gradient(ellipse 64% 48% at 50% 96%, rgba(255, 42, 75, 0.12), transparent 65%),
         var(--bg);
     }
 
@@ -59,7 +56,6 @@
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* Range sliders styled for touch & desktop */
     input[type="range"].naru-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -93,7 +89,6 @@
       cursor: pointer;
     }
 
-    /* 3D Subwoofer Stage */
     .sub-stage-wrap {
       perspective: 960px;
       position: relative;
@@ -144,7 +139,6 @@
       overflow: hidden;
     }
 
-    /* Radial acoustic flare & concentric wave rings over the basket */
     .sub-basket::before {
       content: "";
       position: absolute;
@@ -198,7 +192,6 @@
       will-change: transform;
     }
 
-    /* Centered engraved/glowing RED NARU dust-cap emblem embedded inside the moving cone */
     .naru-dustcap {
       position: relative;
       width: 44%;
@@ -236,7 +229,7 @@
   <div class="ambient-bg" aria-hidden="true"></div>
 
   <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
-    <!-- 1. Hero & Bio -->
+    <!-- Hero -->
     <header class="glass rounded-3xl px-6 py-10 text-center sm:px-10 sm:py-12">
       <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
         <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
@@ -250,6 +243,7 @@
       </p>
     </header>
 
+    <!-- Bio -->
     <section class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="bio-title">
       <p class="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">Über mich</p>
       <h2 id="bio-title" class="mt-1 text-2xl font-bold text-white sm:text-3xl">Tobias Moraru (NARU)</h2>
@@ -258,7 +252,7 @@
       </p>
     </section>
 
-    <!-- 3, 4 & 5. Sub-Bass Test Engine + Dual-Layer Scope + Large 3D Subwoofer -->
+    <!-- Sub-Bass Test Engine (Web Audio API) -->
     <section id="bass-card" class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="bass-title">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -276,7 +270,6 @@
         </div>
       </div>
 
-      <!-- 4. Always-visible Dual-Layer Waveform & Spectrum Canvas -->
       <div class="mt-5 overflow-hidden rounded-2xl border border-white/15 bg-[#05070e] p-3 sm:p-4">
         <div class="mb-2 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
           <span>Dual-Layer Scope · Welle &amp; Spektrum</span>
@@ -285,7 +278,6 @@
         <canvas id="scopeCanvas" class="block h-28 w-full rounded-xl border border-white/10 bg-[#04060c] sm:h-32"></canvas>
       </div>
 
-      <!-- 5. Large 3D Subwoofer Module with centered engraved RED NARU emblem -->
       <div class="mt-4 overflow-hidden rounded-2xl border border-white/15 bg-[#05070e] p-3 sm:p-5">
         <div class="mb-2 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
           <span>3D Subwoofer-Membran · NARU</span>
@@ -296,7 +288,6 @@
           <div id="subCabinet" class="sub-3d-cabinet">
             <div class="sub-housing-shadow" aria-hidden="true"></div>
             <div class="sub-basket">
-              <!-- Mounting bolts around the 3D basket -->
               <span class="pointer-events-none absolute top-3 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-300 shadow-inner"></span>
               <span class="pointer-events-none absolute bottom-3 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-300 shadow-inner"></span>
               <span class="pointer-events-none absolute left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-slate-300 shadow-inner"></span>
@@ -314,7 +305,6 @@
         </div>
       </div>
 
-      <!-- Frequency & Gain Sliders -->
       <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="rounded-2xl border border-white/10 bg-black/35 p-4">
           <div class="mb-2 flex items-baseline justify-between">
@@ -343,7 +333,6 @@
         </div>
       </div>
 
-      <!-- Transport Controls: Start, Sweep Toggle, Stop -->
       <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <button id="startBtn" type="button" class="rounded-2xl bg-gradient-to-r from-[#7c5cff] to-[#00e5ff] px-4 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-slate-950 transition hover:brightness-110 active:scale-[0.98]">
           Ton starten
@@ -360,31 +349,28 @@
       </p>
     </section>
 
-    <!-- Featured Track: EIN ZUG FÜR ROT -->
-    <section class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="track-title">
+    <!-- Extra Kästchen: EIN ZUG FÜR ROT -->
+    <section id="track-box" class="glass rounded-3xl p-6 sm:p-8" aria-labelledby="track-title">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-bold uppercase tracking-[0.2em] text-rose-400">Featured Track · NARU</p>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-rose-400">Track-Box · NARU</p>
           <h2 id="track-title" class="mt-1 text-2xl font-bold text-white sm:text-3xl">EIN ZUG FÜR ROT</h2>
         </div>
         <span class="rounded-full border border-rose-400/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200">
           Song-Player
         </span>
       </div>
-      <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-        Direkt auf den Button drücken, um den Track abzuspielen — der Sub-Bass-Test bleibt davon unberührt.
-      </p>
 
-      <div class="mt-5 rounded-2xl border border-white/15 bg-black/45 p-4 sm:p-5">
+      <div class="mt-5 rounded-2xl border border-white/15 bg-black/50 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <button
-            id="trackPlayBtn"
+            id="songPlayBtn"
             type="button"
             aria-pressed="false"
-            class="inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#ff2a4b] to-[#7c5cff] px-5 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-white shadow-lg transition hover:brightness-110 active:scale-[0.98]"
+            class="inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#ff2a4b] to-[#7c5cff] px-6 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-white shadow-lg transition hover:brightness-110 active:scale-[0.98]"
           >
-            <span id="trackPlayIcon" aria-hidden="true">▶</span>
-            <span id="trackPlayLabel">Song abspielen</span>
+            <span id="songPlayIcon" aria-hidden="true">▶</span>
+            <span id="songPlayLabel">Play · Ein Zug für Rot</span>
           </button>
 
           <button
@@ -396,12 +382,12 @@
           </button>
         </div>
 
-        <div id="trackFeedback" class="mt-3 text-xs font-medium text-slate-300">
-          Bereit · Datei: <code class="text-slate-200">ein-zug-fuer-rot.mp3</code>
+        <div id="songStatus" class="mt-3 text-xs font-medium text-slate-300">
+          Bereit — Datei: <code class="text-slate-200">ein-zug-fuer-rot.mp3</code> (im selben Ordner wie <code class="text-slate-200">index.html</code>)
         </div>
 
         <audio
-          id="naruTrackAudio"
+          id="songPlayer"
           controls
           preload="metadata"
           class="mt-3 w-full accent-[#ff2a4b]"
@@ -447,7 +433,7 @@
       </div>
     </section>
 
-    <!-- 2. Social Links -->
+    <!-- Social Links -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Social Media">
       <a
         href="https://www.instagram.com/tobias643138?jplx=MTA2ejdoMWtwenhibQ%3D%3D&utm_source=qr"
@@ -527,7 +513,7 @@
       const subCone = document.getElementById("subCone");
       const subDustcap = document.getElementById("subDustcap");
 
-      // Web Audio API signal chain
+      // Separate Web Audio API signal chain for the 20-150 Hz Bass Test
       let audioCtx = null;
       let osc = null;
       let lowpass = null;
@@ -580,7 +566,6 @@
         scopeFreq.textContent = `${clamped} Hz`;
       }
 
-      // Explicit user-gesture unlock/resume for iOS Safari, Android Chrome & Desktop
       async function ensureAudioUnlocked() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return false;
@@ -616,9 +601,7 @@
         if (audioCtx.state === "suspended") {
           try {
             await audioCtx.resume();
-          } catch (_) {
-            // Will stay in visual cadence fallback if blocked
-          }
+          } catch (_) {}
         }
         return audioCtx.state === "running";
       }
@@ -739,7 +722,6 @@
 
         scopeCtx.clearRect(0, 0, w, h);
 
-        // Subtle grid & zero axis
         scopeCtx.strokeStyle = "rgba(255, 255, 255, 0.05)";
         scopeCtx.lineWidth = 1;
         for (let x = 0; x <= w; x += Math.max(56, w / 10)) {
@@ -754,7 +736,6 @@
         scopeCtx.lineTo(w, mid);
         scopeCtx.stroke();
 
-        // Frequency spectrum bars layer (always visible baseline)
         const bars = 44;
         const barW = w / bars;
         const centerBin = ((hz - 20) / 130) * (bars - 1);
@@ -776,7 +757,6 @@
           scopeCtx.fillRect(i * barW + 1.5, h - barH, Math.max(1.5, barW - 3), barH);
         }
 
-        // Crisp waveform layer (always visible)
         const waveGrad = scopeCtx.createLinearGradient(0, 0, w, 0);
         waveGrad.addColorStop(0, "#7c5cff");
         waveGrad.addColorStop(0.5, "#00e5ff");
@@ -809,7 +789,6 @@
         }
         scopeCtx.stroke();
 
-        // Update dB badge
         if (hasLiveBuffer) {
           let sumSq = 0;
           for (let i = 0; i < timeDomain.length; i++) {
@@ -827,7 +806,6 @@
         }
       }
 
-      // Main 60fps animation loop: always oscillates the 3D subwoofer synced to Hz cadence
       function loop(now) {
         const currentNow = typeof now === "number" ? now : performance.now();
         const dt = Math.min(0.05, Math.max(0.001, (currentNow - lastNow) / 1000));
@@ -848,13 +826,11 @@
         const hz = Math.max(20, Math.min(150, Number(freqSlider.value) || 45));
         const gainNorm = Math.max(0.01, Math.min(1, (Number(gainSlider.value) || 45) / 100));
 
-        // Cadence locked to Hz (scaled so excursion stays legible on screen at all 20-150 Hz settings)
         const cadenceHz = 1.6 + ((hz - 20) / 130) * 6.4;
         phase += Math.PI * 2 * cadenceHz * dt;
 
         const wave = Math.sin(phase);
         const throwRatio = isPlaying ? (0.48 + gainNorm * 0.52) : 0.24;
-        // Strictly vertical up/down oscillation (no forward Z-zoom/pop-out)
         const verticalTravelPx = wave * 36 * throwRatio;
         const surroundTravelPx = wave * 15 * throwRatio;
         const scaleYVal = 1 - wave * 0.095 * throwRatio;
@@ -888,7 +864,7 @@
         rafId = requestAnimationFrame(loop);
       }
 
-      // Topic chips update mailto subject
+      // Topic chips
       const mailtoLink = document.getElementById("mailtoLink");
       const chips = document.querySelectorAll(".topic-chip");
       chips.forEach((chip) => {
@@ -905,7 +881,7 @@
         });
       });
 
-      // Clipboard copy with iframe-safe fallback
+      // Toast
       const toast = document.getElementById("toast");
       let toastTimeout = null;
       function showToast(msg) {
@@ -919,58 +895,59 @@
         }, 1800);
       }
 
-      const trackAudio = document.getElementById("naruTrackAudio");
-      const trackPlayBtn = document.getElementById("trackPlayBtn");
-      const trackPlayIcon = document.getElementById("trackPlayIcon");
-      const trackPlayLabel = document.getElementById("trackPlayLabel");
-      const trackFeedback = document.getElementById("trackFeedback");
+      // Extra Song Player Box: EIN ZUG FÜR ROT (completely independent of Web Audio bass test)
+      const songPlayer = document.getElementById("songPlayer");
+      const songPlayBtn = document.getElementById("songPlayBtn");
+      const songPlayIcon = document.getElementById("songPlayIcon");
+      const songPlayLabel = document.getElementById("songPlayLabel");
+      const songStatus = document.getElementById("songStatus");
 
-      function syncTrackButton() {
-        const playing = Boolean(trackAudio && !trackAudio.paused && !trackAudio.ended);
-        trackPlayBtn.setAttribute("aria-pressed", playing ? "true" : "false");
-        trackPlayIcon.textContent = playing ? "⏸" : "▶";
-        trackPlayLabel.textContent = playing ? "Pause" : "Song abspielen";
+      function syncSongUI() {
+        const playing = Boolean(songPlayer && !songPlayer.paused && !songPlayer.ended);
+        songPlayBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+        songPlayIcon.textContent = playing ? "⏸" : "▶";
+        songPlayLabel.textContent = playing ? "Pause · Ein Zug für Rot" : "Play · Ein Zug für Rot";
       }
 
-      if (trackAudio && trackPlayBtn) {
-        trackPlayBtn.addEventListener("click", async () => {
-          if (!trackAudio.paused) {
-            trackAudio.pause();
-            syncTrackButton();
-            trackFeedback.textContent = "Pausiert.";
+      if (songPlayer && songPlayBtn) {
+        songPlayBtn.addEventListener("click", async () => {
+          if (!songPlayer.paused) {
+            songPlayer.pause();
+            syncSongUI();
+            songStatus.textContent = "Pausiert.";
             return;
           }
           try {
-            await trackAudio.play();
-            syncTrackButton();
-            trackFeedback.textContent = "Läuft: EIN ZUG FÜR ROT";
+            await songPlayer.play();
+            syncSongUI();
+            songStatus.textContent = "Läuft: EIN ZUG FÜR ROT";
           } catch (_) {
-            syncTrackButton();
-            trackFeedback.textContent = "Audio-Datei nicht gefunden — lege ein-zug-fuer-rot.mp3 neben die index.html.";
+            syncSongUI();
+            songStatus.textContent = "Datei nicht gefunden — lege ein-zug-fuer-rot.mp3 neben die index.html.";
             showToast("MP3 fehlt im Ordner");
           }
         });
 
-        trackAudio.addEventListener("play", () => {
-          syncTrackButton();
-          trackFeedback.textContent = "Läuft: EIN ZUG FÜR ROT";
+        songPlayer.addEventListener("play", () => {
+          syncSongUI();
+          songStatus.textContent = "Läuft: EIN ZUG FÜR ROT";
         });
-        trackAudio.addEventListener("pause", () => {
-          syncTrackButton();
-          if (!trackAudio.ended) trackFeedback.textContent = "Pausiert.";
+        songPlayer.addEventListener("pause", () => {
+          syncSongUI();
+          if (!songPlayer.ended) songStatus.textContent = "Pausiert.";
         });
-        trackAudio.addEventListener("ended", () => {
-          syncTrackButton();
-          trackFeedback.textContent = "Beendet.";
+        songPlayer.addEventListener("ended", () => {
+          syncSongUI();
+          songStatus.textContent = "Beendet.";
         });
-        trackAudio.addEventListener("error", () => {
-          syncTrackButton();
-          trackFeedback.textContent = "Audio-Datei nicht gefunden — lege ein-zug-fuer-rot.mp3 neben die index.html.";
+        songPlayer.addEventListener("error", () => {
+          syncSongUI();
+          songStatus.textContent = "Datei nicht gefunden — lege ein-zug-fuer-rot.mp3 neben die index.html.";
         });
       }
 
       document.getElementById("copyTrackLinkBtn").addEventListener("click", () => {
-        const shareUrl = `${window.location.origin}${window.location.pathname}#track-title`;
+        const shareUrl = `${window.location.origin}${window.location.pathname}#track-box`;
         const ta = document.createElement("textarea");
         ta.value = shareUrl;
         ta.setAttribute("readonly", "");
